@@ -2,7 +2,12 @@
 
 A Chrome extension that finds a similar clothing item with **one feature changed**. You're shopping, you like an item but want it shorter / cropped / longer-sleeved / in a different style — open Tweak, say what you'd change in plain language, and it surfaces real alternatives that keep what you liked and change what you didn't.
 
-Uploading Screen Recording 2026-06-01 at 19.19.17.mov…
+
+
+https://github.com/user-attachments/assets/6acf45c8-a36b-4e38-823e-418a0a5d17f0
+
+
+
 
 
 ## What it does
