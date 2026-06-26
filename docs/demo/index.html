@@ -1,0 +1,251 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg-top:#f6f1e9; --bg-bottom:#ece3d5; --ink:#2f2b24; --ink-soft:#8c8174;
+        --accent:#9c7a52; --accent-deep:#75592f; --rose:#a76a60;
+        --surface:#fffdf8; --line:#e6ddce; --shadow:0 4px 22px rgba(82,64,42,.09);
+        --serif:"Cormorant Garamond",Georgia,serif;
+      }
+      * { box-sizing:border-box; }
+      html,body { margin:0; }
+      body { margin:0; background:var(--bg-top); }
+      #frame { position:relative; width:420px; height:740px; overflow:hidden;
+        background:linear-gradient(180deg,var(--bg-top),var(--bg-bottom));
+        font-family:"Jost",ui-sans-serif,system-ui,sans-serif; color:var(--ink); display:flex; flex-direction:column; }
+
+      #topbar { display:flex; align-items:center; justify-content:space-between; padding:18px 18px 12px; }
+      .brand { display:flex; align-items:baseline; gap:9px; }
+      .brandname { font-family:var(--serif); font-size:30px; font-weight:600; letter-spacing:.6px; }
+      .brand-eyebrow { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--ink-soft); }
+      .wpill { display:flex; align-items:center; gap:6px; background:var(--surface); border:1px solid var(--line); color:var(--ink);
+        font-size:13px; padding:8px 15px; border-radius:999px; }
+      .wpill .h { color:var(--rose); }
+
+      .nowview { display:flex; align-items:center; gap:11px; margin:0 18px 8px; padding:10px 12px;
+        background:var(--surface); border:1px solid var(--line); border-radius:12px; }
+      .nv-thumb { width:46px; height:46px; border-radius:8px; flex:none; display:flex; align-items:center; justify-content:center;
+        font-size:25px; background:#f0e8da; }
+      .nv-meta { flex:1; min-width:0; }
+      .nv-label { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--ink-soft); }
+      .nv-name { font-size:14px; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
+      .nv-price { font-size:13px; font-weight:500; color:var(--accent); }
+      .nv-heart { width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--surface); color:#c8baa6;
+        font-size:18px; display:flex; align-items:center; justify-content:center; }
+
+      #messages { flex:1; overflow:hidden; padding:6px 18px 10px; }
+      .hero { text-align:center; padding:46px 14px 0; }
+      .hero-eyebrow { font-size:11px; letter-spacing:3.5px; text-transform:uppercase; color:var(--accent); }
+      .hero h1 { font-family:var(--serif); font-size:36px; line-height:1.12; margin:16px 0 12px; font-weight:500; letter-spacing:.4px; }
+      .hero h1 i { font-style:italic; color:var(--accent); }
+      .hero p { font-size:14px; color:var(--ink-soft); max-width:250px; margin:0 auto 22px; line-height:1.6; font-weight:300; }
+      .hchips { display:flex; flex-wrap:wrap; gap:9px; justify-content:center; }
+      .hchip { font-size:13px; font-weight:400; letter-spacing:.3px; border:1px solid var(--line); background:var(--surface);
+        color:var(--ink); border-radius:999px; padding:9px 16px; }
+
+      .bubble { margin:8px 0; padding:11px 15px; border-radius:13px; max-width:86%; font-size:14px; font-weight:300; line-height:1.5; }
+      .user { margin-left:auto; color:var(--surface); background:var(--ink); border-bottom-right-radius:4px; }
+      .bot { background:var(--surface); color:var(--ink-soft); border:1px solid var(--line); border-bottom-left-radius:4px; }
+      .bubble b { font-weight:500; color:var(--ink); }
+
+      .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; }
+      .card { position:relative; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:9px; }
+      .thumb { position:relative; height:120px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:46px; }
+      .badge { position:absolute; top:8px; left:8px; background:rgba(255,253,248,.92); color:var(--accent-deep); font-size:10px; font-weight:500;
+        letter-spacing:.4px; padding:3px 8px; border-radius:999px; border:1px solid var(--line); }
+      .cheart { position:absolute; top:8px; right:8px; width:30px; height:30px; border-radius:50%; background:rgba(255,253,248,.92);
+        border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:15px; color:#c8baa6; }
+      .ctitle { font-size:12.5px; font-weight:400; margin-top:9px; line-height:1.35; }
+      .cprice { font-size:13px; font-weight:500; color:var(--accent); margin-top:3px; letter-spacing:.3px; }
+      .cwhy { font-size:11px; color:var(--ink-soft); margin-top:7px; line-height:1.4; padding-top:7px; border-top:1px solid var(--line); font-weight:300; }
+
+      .skel { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:9px; }
+      .skel .b { background:#efe7d9; border-radius:6px; }
+      .skel .b1 { height:120px; border-radius:8px; }
+      .skel .b2 { height:10px; margin-top:9px; }
+      .skel .b3 { height:10px; margin-top:7px; width:55%; }
+
+      #composer { display:flex; gap:9px; padding:13px 16px 18px; background:rgba(255,253,248,.55); border-top:1px solid var(--line); }
+      #inp { flex:1; padding:14px 17px; border:1px solid var(--line); border-radius:999px; background:var(--surface);
+        font-size:14px; font-weight:400; color:var(--ink); font-family:inherit; white-space:nowrap; overflow:hidden; }
+      #inp.empty { color:#b6a994; }
+      .caret { color:var(--accent); font-weight:300; }
+      #send { width:50px; border-radius:999px; background:var(--ink); color:var(--surface); font-size:19px;
+        display:flex; align-items:center; justify-content:center; }
+
+      .confetti { position:absolute; pointer-events:none; font-size:15px; color:var(--accent); }
+
+      #drawer { position:absolute; inset:0; background:linear-gradient(180deg,var(--bg-top),var(--bg-bottom));
+        display:flex; flex-direction:column; padding:18px; transform:translateY(101%); }
+      .dhead { display:flex; align-items:center; justify-content:space-between; }
+      .dtitle { font-family:var(--serif); font-size:26px; font-weight:600; letter-spacing:.4px; }
+      .dclose { width:34px; height:34px; border-radius:50%; background:var(--surface); border:1px solid var(--line); color:var(--ink-soft);
+        font-size:14px; display:flex; align-items:center; justify-content:center; }
+      .dsum { font-size:11px; color:var(--ink-soft); letter-spacing:.5px; text-transform:uppercase; margin:7px 0 14px; }
+      .dactions { display:flex; gap:9px; margin-bottom:16px; }
+      .daction { flex:1; text-align:center; font-weight:400; font-size:12.5px; letter-spacing:.4px; padding:12px; border-radius:999px;
+        color:var(--surface); background:var(--ink); border:1px solid var(--ink); }
+      .daction.sec { background:transparent; color:var(--ink); border-color:var(--line); }
+
+      .toast { position:absolute; left:50%; bottom:88px; transform:translateX(-50%); background:var(--ink); color:var(--surface);
+        font-size:12.5px; font-weight:300; letter-spacing:.4px; padding:11px 19px; border-radius:999px; opacity:0; }
+    </style>
+  </head>
+  <body>
+    <div id="frame">
+      <div id="topbar">
+        <div class="brand"><span class="brandname">Tweak</span><span class="brand-eyebrow">edit</span></div>
+        <div class="wpill"><span class="h" id="wheart">♡</span><span id="wcount">0</span></div>
+      </div>
+
+      <div class="nowview">
+        <div class="nv-thumb">🧥</div>
+        <div class="nv-meta">
+          <div class="nv-label">Currently viewing</div>
+          <div class="nv-name">Linen Scoopneck Tank — Aritzia</div>
+          <div class="nv-price">$68</div>
+        </div>
+        <div class="nv-heart">♡</div>
+      </div>
+
+      <div id="messages"></div>
+
+      <div id="composer">
+        <div id="inp" class="empty">tell me one thing to change…</div>
+        <div id="send">→</div>
+      </div>
+
+      <div id="drawer">
+        <div class="dhead"><span class="dtitle">Your edit</span><span class="dclose">✕</span></div>
+        <div class="dsum" id="dsum"></div>
+        <div class="dactions"><span class="daction">Save board</span><span class="daction sec">Copy links</span></div>
+        <div class="grid" id="dgrid"></div>
+      </div>
+
+      <div class="toast" id="toast">Saved.</div>
+    </div>
+
+    <script>
+      const PRODUCTS = [
+        { emoji:"🧥", bg:"#efe7d9", title:"Cropped Linen Scoop Tank", price:"$48", match:96, why:"linen, scoopneck, cropped" },
+        { emoji:"👚", bg:"#ece4e2", title:"Boxy Cropped Linen Top", price:"$56", match:92, why:"linen, boxy, cropped" },
+        { emoji:"🧶", bg:"#eee2d6", title:"Ribbed Crop Tank", price:"$34", match:89, why:"ribbed knit, cropped" },
+        { emoji:"🎽", bg:"#e9e6dc", title:"Linen Crop Cami", price:"$29", match:87, why:"linen, cami, cropped" }
+      ];
+      const PROMPT = "I love this but I want it cropped";
+      const messages = document.getElementById("messages");
+      const inp = document.getElementById("inp");
+      const drawer = document.getElementById("drawer");
+      const toast = document.getElementById("toast");
+      const wheart = document.getElementById("wheart");
+      const wcount = document.getElementById("wcount");
+      const dgrid = document.getElementById("dgrid");
+      const dsum = document.getElementById("dsum");
+
+      const clamp = (x,a,b)=>Math.max(a,Math.min(b,x));
+      const seg = (k,a,b)=>clamp((k-a)/(b-a),0,1);
+      const smooth = t=>t*t*(3-2*t);
+      const RNDX = [ -34,26,-16,38,-42,14 ];
+      const RNDD = [ 0.0,0.12,0.05,0.2,0.08,0.15 ];
+
+      function heroHTML(){
+        return '<div class="hero"><div class="hero-eyebrow">your personal edit</div>'
+          + '<h1>find it, but make it <i>yours</i></h1>'
+          + '<p>open any clothing page, then tell me one thing to change.</p>'
+          + '<div class="hchips"><span class="hchip">shorter</span><span class="hchip">another colour</span><span class="hchip">more elevated</span></div></div>';
+      }
+      function cardHTML(p, hearted){
+        return '<div class="card"><div class="thumb" style="background:'+p.bg+'">'+p.emoji
+          + '<div class="badge">'+p.match+'% match</div>'
+          + '<div class="cheart" style="color:'+(hearted?'#a76a60':'#c8baa6')+';border-color:'+(hearted?'#a76a60':'#e6ddce')+'">'+(hearted?'♥':'♡')+'</div></div>'
+          + '<div class="ctitle">'+p.title+'</div><div class="cprice">'+p.price+'</div>'
+          + '<div class="cwhy">'+p.why+'</div></div>';
+      }
+      function skelHTML(){ return '<div class="skel"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div></div>'; }
+
+      const TOTAL = 132;
+      function renderFrame(k){
+        k = ((k % TOTAL)+TOTAL)%TOTAL;
+        [...document.querySelectorAll(".confetti")].forEach(e=>e.remove());
+
+        const typing = seg(k,14,34);
+        const showUser = k>=34;
+        const thinking = k>=38 && k<58;
+        const showCards = k>=54;
+        const cardsP = seg(k,54,76);
+        const heartK = seg(k,84,96);
+        const hearted = k>=92;
+        const confettiP = seg(k,90,104);
+        const drawerP = seg(k,108,124);
+        const toastP = k>=92 ? clamp(1-seg(k,112,126),0,1)*seg(k,92,96) : 0;
+
+        if (k<14){ inp.className="empty"; inp.textContent="tell me one thing to change…"; }
+        else if (typing<1){ inp.className=""; const n=Math.floor(typing*PROMPT.length);
+          inp.innerHTML = PROMPT.slice(0,n) + '<span class="caret">|</span>'; }
+        else if (!showUser){ inp.className=""; inp.innerHTML = PROMPT + '<span class="caret">|</span>'; }
+        else { inp.className="empty"; inp.textContent="tell me one thing to change…"; }
+
+        let html = "";
+        if (!showUser){ html += heroHTML(); }
+        if (showUser){ html += '<div class="bubble user">'+PROMPT+'</div>'; }
+        if (thinking){ html += '<div class="bubble bot">Curating your alternatives…</div>'
+          + '<div class="grid">'+skelHTML()+skelHTML()+skelHTML()+skelHTML()+'</div>'; }
+        if (showCards){
+          html += '<div class="bubble bot">Keeping <b>linen · scoopneck</b>, changing <b>length → cropped</b></div>';
+          html += '<div class="grid">';
+          PRODUCTS.forEach((p,i)=>{
+            const local = clamp((cardsP*PRODUCTS.length) - i,0,1);
+            const op = smooth(local); const ty = (1-op)*16;
+            const isHearted = (i===0) && hearted;
+            html += '<div style="opacity:'+op.toFixed(2)+';transform:translateY('+ty.toFixed(1)+'px)">'+cardHTML(p,isHearted)+'</div>';
+          });
+          html += '</div>';
+        }
+        messages.innerHTML = html;
+
+        if (showCards){
+          const ch = messages.querySelector(".cheart");
+          if (ch){ const s = 1 + Math.sin(clamp(heartK,0,1)*Math.PI)*0.45; ch.style.transform="scale("+s.toFixed(2)+")"; }
+        }
+
+        if (confettiP>0 && confettiP<1){
+          const glyphs=["✦","✧","·","✦","✧","·"];
+          for(let i=0;i<6;i++){
+            const e=document.createElement("div"); e.className="confetti"; e.textContent=glyphs[i%6];
+            const start = RNDD[i]; const lp = clamp((confettiP-start)/(1-start),0,1);
+            e.style.left = (150 + RNDX[i]*lp) + "px";
+            e.style.top = (250 - lp*130) + "px";
+            e.style.opacity = (1-lp).toFixed(2);
+            e.style.transform = "scale("+(0.6+lp*0.5).toFixed(2)+")";
+            document.getElementById("frame").appendChild(e);
+          }
+        }
+
+        const saved = hearted ? 1 : 0;
+        wcount.textContent = saved; wheart.textContent = saved? "♥":"♡";
+
+        drawer.style.transform = "translateY("+((1-smooth(drawerP))*101).toFixed(1)+"%)";
+        if (drawerP>0){
+          dsum.textContent = "1 piece · $48.00";
+          dgrid.innerHTML = cardHTML(PRODUCTS[0], true);
+        }
+
+        toast.style.opacity = toastP.toFixed(2);
+        toast.style.transform = "translateX(-50%) translateY("+((1-toastP)*12).toFixed(1)+"px)";
+      }
+      window.renderFrame = renderFrame;
+      window.TOTAL = TOTAL;
+
+      if (!location.search.includes("capture")){
+        let k=0; setInterval(()=>{ renderFrame(k); k=(k+1)%TOTAL; }, 90);
+      } else {
+        renderFrame(0);
+      }
+    </script>
+  </body>
+</html>

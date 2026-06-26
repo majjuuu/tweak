@@ -2,13 +2,7 @@
 
 A Chrome extension that finds a similar clothing item with **one feature changed**. You're shopping, you like an item but want it shorter / cropped / longer-sleeved / in a different style — open Tweak, say what you'd change in plain language, and it surfaces real alternatives that keep what you liked and change what you didn't.
 
-
-
-https://github.com/user-attachments/assets/6acf45c8-a36b-4e38-823e-418a0a5d17f0
-
-
-
-
+![Tweak demo](docs/demo.gif)
 
 ## What it does
 
@@ -26,15 +20,20 @@ Tweak is a small full-stack application:
 
 ```
 Extension (side panel)
-   reads current product from the page (JSON-LD / meta tags)
+   reads current product from the page (JSON-LD / OG tags: name, image, price, brand)
         |
         v  HTTP
 Backend (Express)
-   - asks Claude to turn {product + change} into a search query
-   - searches the shopping catalog
+   1. Claude reads the product + photo (vision) and the request ->
+      structured intent { keep, change, searchQuery, altQueries }
+   2. searches the catalog with several query variants, merges + de-dupes
+      into a wide candidate pool (~40 items)
+   3. Claude re-ranks the pool against "keep X, change Y", returning the
+      best matches each with a one-line reason and a similar price band
         |
         v
-Extension renders the alternatives as product cards
+Extension renders the ranked alternatives as cards (with "why it matches",
+plus refine chips: cheaper / different color / dressier)
 ```
 
 ## Design decisions
@@ -55,14 +54,15 @@ A few choices that shaped the project:
 
 This is a working prototype, not a finished product. Known limits:
 
-- **Color and visual matching.** Tweak matches on text attributes (type, material, silhouette). It does not match on color or visual appearance — color often isn't in a page's structured data, and true visual similarity requires image-embedding search, which is out of scope here. This is the natural next direction.
-- **Page-reading coverage.** It works on retailers that expose clean structured data; heavily-scripted sites that hide product data behind client rendering return less. A production version would add per-retailer adapters.
+- **Color and visual matching.** Tweak reads the product *photo* with Claude's vision to pick up color, pattern, and fabric, and — when a Voyage AI key is present — also runs a **visual/color re-ranking** pass: it embeds the original image and every candidate thumbnail with `voyage-multimodal-3` and blends that visual similarity with the LLM rank (for a color *change*, it matches toward the target color as text instead of the original image). Each card shows a "✨ N% match" visual score. This still re-ranks a keyword-retrieved candidate set rather than searching a full image index, so it's bounded by what the shopping API surfaces — a dedicated vector catalog would be the next step up.
+- **Page-reading coverage.** It works on retailers that expose clean structured data (JSON-LD / Open Graph: name, image, price, brand); heavily-scripted sites that hide product data behind client rendering return less. A production version would add per-retailer adapters.
 - **Permissions.** The dev build requests broad host access for reliable page reading; a production build would narrow this to specific retailer domains.
 - **Single feature change.** The model is built around changing one attribute at a time.
 
 ## Running it locally
 
 Requirements: Node.js 18+, a Chrome browser, an Anthropic API key, and a SerpApi key.
+Optionally a Voyage AI key to enable visual/color search (the app runs fine without it).
 
 **Backend**
 ```bash
@@ -71,9 +71,13 @@ npm install
 # create a .env file with your keys:
 #   ANTHROPIC_API_KEY=...
 #   SERPAPI_API_KEY=...
-node server.js
+#   VOYAGE_API_KEY=...   # optional — enables visual/color search
+npm start          # (or: node server.js)
 ```
-The server runs on `http://localhost:3000`.
+The server runs on `http://localhost:3000`. **Keep this terminal open while using the
+extension** — the side panel talks to this server, so if it isn't running you'll see
+"couldn't reach the server." To confirm it's up, open `http://localhost:3000` in a
+browser; you should see "Tweak backend is running ✓".
 
 **Extension**
 1. Go to `chrome://extensions`, enable Developer mode.
@@ -81,6 +85,12 @@ The server runs on `http://localhost:3000`.
 3. With the backend running, open a clothing product page, click the Tweak icon, and type a request.
 
 > Note: API keys are never committed. The `.env` file is gitignored and must be created locally.
+
+> **Enabling visual/color search.** Add a `VOYAGE_API_KEY` to `.env` to turn on the
+> image-embedding pass. Voyage's free tier throttles image requests heavily — add a
+> payment method in the [Voyage dashboard](https://dashboard.voyageai.com/) to lift it
+> (the voyage-3 series includes 200M free tokens, so normal use stays free). On startup
+> the server prints whether visual search is `ON` or `OFF`.
 
 ## Tech
 
